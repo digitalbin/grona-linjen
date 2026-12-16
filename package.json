@@ -3,6 +3,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 2337",
+    "dev:shop": "SHOP=1 vite dev --port 2337",
+    "dev:open": "OPEN=1 vite dev --port 2337",
     "build": "vite build",
     "preview": "vite preview",
     "check": "prettier --check . && tsc --noEmit",

@@ -32,16 +32,8 @@ export default function Menu(props: MenuProps) {
     },
   );
 
-  const handleNavigation = (e: MouseEvent) => {
+  const handleNavigation = (e: MouseEvent, targetElement: HTMLElement) => {
     e.preventDefault();
-    const targetElement = menuItems().find((item) => {
-      return (
-        item.dataset.menuItem === (e.currentTarget as HTMLElement).innerText
-      );
-    });
-
-    if (!targetElement) return;
-
     window.scrollTo({
       top: targetElement.offsetTop + offset(),
       behavior: "smooth",
@@ -55,7 +47,11 @@ export default function Menu(props: MenuProps) {
         "text-glb-black fixed inset-0 left-auto z-40 flex h-screen justify-around text-4xl font-bold transition-transform duration-300 will-change-transform",
         props.isOpen ? "translate-x-0" : `translate-x-full`,
       )}
-      onTransitionEnd={() => setLocalIsOpen(props.isOpen)}
+      onTransitionEnd={(e) => {
+        if (e.target !== e.currentTarget || e.propertyName !== "transform")
+          return;
+        setLocalIsOpen(props.isOpen);
+      }}
       onTransitionStart={() => {
         if (props.isOpen) setLocalIsOpen(true);
       }}
@@ -70,7 +66,7 @@ export default function Menu(props: MenuProps) {
               {(node) => (
                 <Item
                   label={node.dataset.menuItem}
-                  onClick={handleNavigation}
+                  onClick={(e) => handleNavigation(e, node)}
                 />
               )}
             </For>

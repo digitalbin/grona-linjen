@@ -52,6 +52,7 @@ function createStage(canvas: HTMLCanvasElement) {
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const models = new Map<Beer, Promise<Group>>();
+  const loaded = new Set<Beer>();
   let disposed = false;
 
   function load(beer: Beer) {
@@ -59,7 +60,10 @@ function createStage(canvas: HTMLCanvasElement) {
     if (cached) return cached;
     const pending = loader.loadAsync(beer.model).then(({ scene }) => scene);
     models.set(beer, pending);
-    pending.catch(() => models.delete(beer));
+    pending.then(
+      () => loaded.add(beer),
+      () => models.delete(beer),
+    );
     return pending;
   }
 
@@ -98,7 +102,16 @@ function createStage(canvas: HTMLCanvasElement) {
     renderer.forceContextLoss();
   }
 
-  return { scene, camera, renderer, load, environment, resize, dispose };
+  return {
+    scene,
+    camera,
+    renderer,
+    load,
+    loaded,
+    environment,
+    resize,
+    dispose,
+  };
 }
 
 export type Status =
@@ -205,14 +218,22 @@ export function createViewer(
   let preloaded = false;
   async function select(beer: Beer, sign: number) {
     const id = ++request;
-    if (!current && !lost) setStatus("loading");
     if (beer === current?.beer && !next) {
       reset();
       return;
     }
+    const waiting = !stage.loaded.has(beer);
+    if (waiting) {
+      next = undefined;
+      if (!lost) setStatus("loading");
+    }
     try {
       const [model] = await Promise.all([stage.load(beer), stage.environment]);
       if (signal.aborted || id !== request) return;
+      if (waiting) {
+        current?.model.removeFromParent();
+        current = undefined;
+      }
       // Repeated selections during an exit only replace the incoming can.
       if (!next) {
         direction = sign || 1;
@@ -232,8 +253,7 @@ export function createViewer(
       }
     } catch {
       if (signal.aborted || id !== request) return;
-      current?.model.removeFromParent();
-      current = next = undefined;
+      next = undefined;
       setStatus("error");
     }
   }
@@ -291,6 +311,7 @@ export function createViewer(
   canvas.addEventListener(
     "keydown",
     (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const step = Math.PI / 12;
       switch (e.key) {
         case "ArrowLeft":

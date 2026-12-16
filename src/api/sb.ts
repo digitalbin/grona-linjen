@@ -1,5 +1,3 @@
-import { query } from "@solidjs/router";
-
 const GLB_PRODUCTS = [
   {
     name: "Gullmars IPA",
@@ -81,8 +79,7 @@ async function getAvailableStoredFromProductId(
   return stores;
 }
 
-// Returned in dev instead of scraping Systembolaget on every reload.
-const DEV_STORES = [
+export const DEV_STORES = [
   "PK-Huset, Norrlandsgatan 3, Stockholm",
   "Ringen, Götgatan 132, Stockholm",
   "Medborgarplatsen, Folkungagatan 56, Stockholm",
@@ -94,10 +91,7 @@ const DEV_STORES = [
   "Långholmsgatan 21, Stockholm",
 ];
 
-export const getSBAvailability = query(async () => {
-  "use server";
-  if (import.meta.env.DEV) return DEV_STORES;
-
+export async function fetchSBStores() {
   try {
     const apiKey = await getSbApiKey();
     const stores = await Promise.all(
@@ -109,4 +103,4 @@ export const getSBAvailability = query(async () => {
     console.error(error);
     return [];
   }
-}, "sb");
+}

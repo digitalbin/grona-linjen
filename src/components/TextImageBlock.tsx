@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import clsx from "clsx";
 import doodle from "@/utils/doodle";
@@ -13,6 +13,8 @@ interface Props extends JSX.HTMLAttributes<HTMLElement> {
 
 export default function TextImageBlock(props: Props) {
   const rest = omit(props, "title", "image", "imageLeft", "children");
+  let figure!: HTMLElement;
+  onSettled(() => doodle(figure));
   return (
     <section
       class="gutter grid w-full grid-cols-1 gap-16 bg-white md:grid-cols-2"
@@ -27,7 +29,7 @@ export default function TextImageBlock(props: Props) {
         <h2 class="t-h2">{props.title}</h2>
         <p class="t-p">{props.children}</p>
       </div>
-      <figure ref={doodle} class="flex items-start justify-center">
+      <figure ref={figure} class="flex items-start justify-center">
         <ImageSlot {...props.image} />
       </figure>
     </section>

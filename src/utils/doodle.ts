@@ -88,4 +88,9 @@ export default function doodle(node: HTMLElement) {
 
   ob.observe(node);
   window.addEventListener("scroll", handleScroll);
+
+  return () => {
+    ob.disconnect();
+    window.removeEventListener("scroll", handleScroll);
+  };
 }

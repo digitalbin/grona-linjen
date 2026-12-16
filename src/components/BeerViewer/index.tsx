@@ -38,6 +38,7 @@ export default function BeerViewer() {
 
   function navigate(e: KeyboardEvent) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     const index = step(e.key === "ArrowLeft" ? -1 : 1);
     const roster = (e.target as HTMLElement).closest('[role="group"]');
