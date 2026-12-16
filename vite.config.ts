@@ -18,7 +18,7 @@ export default defineConfig({
       serverFunctions: true,
       extensions: [".jsx", ".tsx"],
     }),
-    fileRoutes({ types: true }),
+    fileRoutes(),
     nitro(),
   ],
   nitro: {

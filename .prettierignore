@@ -4,6 +4,3 @@ coverage
 
 # Static assets
 public
-
-# Generated
-file-routes.d.ts
