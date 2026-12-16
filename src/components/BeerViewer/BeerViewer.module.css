@@ -20,24 +20,6 @@
   padding-inline: clamp(1.25rem, 4vw, 4rem);
 }
 
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  font-weight: 700;
-  font-size: clamp(1.125rem, 1.55vw, 1.4rem);
-  margin-bottom: clamp(1rem, 2.4vw, 2.25rem);
-}
-
-.heading::before {
-  content: "";
-  background: white;
-  width: 0.9em;
-  height: 0.9em;
-  border: 0.23em solid;
-  border-radius: 50%;
-}
-
 .name {
   font:
     900 clamp(2.75rem, 6.1vw, 4.875rem)/0.98 "Walsheim Black",
@@ -124,6 +106,10 @@
   isolation: isolate;
 }
 
+/* .stage > svg {
+  opacity: 0;
+} */
+
 .viewer {
   position: absolute;
   inset: 0;
@@ -177,8 +163,8 @@
   place-items: center;
   width: clamp(3rem, 4.8vw, 4.25rem);
   aspect-ratio: 1;
+  border-width: clamp(5px, 0.5vw, 8px);
   border-radius: 50%;
-  box-shadow: 4px 4px var(--color-glb-black);
 }
 
 .section :focus-visible {
@@ -217,11 +203,6 @@
     grid-row: 1;
     grid-column: 1;
     width: 100%;
-  }
-
-  .heading {
-    position: absolute;
-    clip-path: inset(50%);
   }
 
   .hint {

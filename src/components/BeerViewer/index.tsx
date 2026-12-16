@@ -54,12 +54,11 @@ export default function BeerViewer() {
     >
       <div class={`gutter ${styles.layout}`}>
         <div class={styles.info}>
-          <h2 class={styles.heading}>Vår öl</h2>
           <div aria-live="polite" aria-atomic="true">
             <Show when={beer()} keyed>
               {(item) => (
                 <div class={styles.details}>
-                  <h3 class={styles.name}>{item.name}</h3>
+                  <h2 class={styles.name}>{item.name}</h2>
                   <p class={styles.facts}>
                     {item.abv.toLocaleString("sv-SE")} %{" "}
                     <span aria-hidden="true">·</span> {item.volume} cl
@@ -79,14 +78,11 @@ export default function BeerViewer() {
             fill="none"
           >
             <path
-              d="M2600 86H448Q420 86 400 106L154 352a72 72 0 0 0 51 123H2600"
+              d="M159-2000V161Q159 191 138 212L30 320V397Q30 442 75 442H458Q488 442 509 421L610 320V219Q610 189 631 168L3631-2832"
               stroke="currentColor"
-              stroke-width="22"
+              stroke-width="12"
+              stroke-linejoin="round"
             />
-            <g stroke="currentColor" stroke-width="10" fill="white">
-              <circle cx="542" cy="86" r="20" />
-              <circle cx="519" cy="475" r="20" />
-            </g>
           </svg>
           <Viewer beer={beer()} direction={selection().direction} />
           <Arrow previous onClick={() => step(-1)} />
