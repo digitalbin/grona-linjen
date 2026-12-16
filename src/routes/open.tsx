@@ -9,10 +9,6 @@ import jallerilleloke from "/images/glb_open/jallerilleloke.jpeg";
 import galna_garis from "/images/glb_open/galna_garis.jpeg";
 import swish from "/images/glb_open/swish-qr.png";
 
-/**
- * Bilder till sidan. Lägg bilderna i `public/images/comp/` och fyll i `src`
- * (t.ex. "/images/comp/open-intro.webp") så byts platshållaren ut automatiskt.
- */
 const images = {
   intro: {
     alt: "Bowling på New Bowl Center Gullmarsplan",
@@ -229,7 +225,7 @@ export default function Open() {
           </p>
         </div>
       </section>
-      <div /> {/* bottom spacer */}
+      <div />
     </main>
   );
 }
