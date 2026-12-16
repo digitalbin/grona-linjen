@@ -2,5 +2,5 @@
 build
 coverage
 
-# Static assets (incl. vendored draco decoder)
+# Static assets
 public

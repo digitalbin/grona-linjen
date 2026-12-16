@@ -1,79 +1,106 @@
-import { onCleanup, onMount } from "solid-js";
-import { Mesh, Scene } from "three";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import {
-  createCamera,
-  createRenderer,
-  createEnvironment,
-  createBeerCanModel,
-  createControls,
-  handleResize,
-} from "./threeUtils";
+import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
+import type { Beer } from "./beers";
+import type { createViewer, Status } from "./threeUtils";
+import styles from "./BeerViewer.module.css";
 
-let ref: HTMLDivElement | undefined;
+interface Props {
+  beer: Beer;
+  direction: number;
+}
 
-export default function Viewer() {
+export default function Viewer(props: Props) {
+  let canvas!: HTMLCanvasElement;
+  const [viewer, setViewer] = createSignal<ReturnType<typeof createViewer>>();
+  const [status, setStatus] = createSignal<Status>("loading");
+
   onMount(() => {
-    if (!ref) return;
-    const { width, height } = ref.getBoundingClientRect();
-
-    const scene = new Scene();
-    const camera = createCamera(width, height);
-    const renderer = createRenderer(width, height);
-    createEnvironment(renderer).then((envMap) => {
-      scene.environment = envMap;
-    });
-
-    let beerCan: GLTF;
-    createBeerCanModel().then((_beerCan) => {
-      beerCan = _beerCan;
-      scene.add(beerCan.scene);
-    });
-
-    const controls = createControls(camera, renderer);
-
-    ref.appendChild(renderer.domElement);
-
-    let animationId: number;
-    function animate() {
-      animationId = requestAnimationFrame(animate);
-      if (beerCan) beerCan.scene.rotation.y += 0.005;
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    function resizeListener() {
-      if (!ref) return;
-      handleResize({
-        camera,
-        renderer,
-        size: ref.getBoundingClientRect(),
-      });
-    }
-
-    window.addEventListener("resize", resizeListener, { passive: true });
-
-    onCleanup(() => {
-      window.removeEventListener("resize", resizeListener);
-
-      cancelAnimationFrame(animationId);
-      renderer.dispose();
-      controls.dispose();
-
-      beerCan.scene.traverse((obj) => {
-        if (obj instanceof Mesh) {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) {
-            obj.material.forEach((m) => m.dispose());
-          } else {
-            obj.material?.dispose();
-          }
+    if (import.meta.env.SSR) return;
+    let disposed = false;
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        try {
+          const { createViewer } = await import("./threeUtils");
+          if (!disposed) setViewer(createViewer(canvas, setStatus));
+        } catch {
+          if (!disposed) setStatus("unavailable");
         }
-      });
-
-      scene.clear();
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(canvas);
+    onCleanup(() => {
+      disposed = true;
+      observer.disconnect();
+      viewer()?.dispose();
     });
   });
 
-  return <div ref={ref} class="relative h-full w-full" />;
+  function select() {
+    viewer()?.select(props.beer, props.direction);
+  }
+  createEffect(select);
+
+  const ready = () => status() === "ready" || status() === "inspecting";
+  return (
+    <div
+      class={styles.viewer}
+      style={{ "--shadow-y": props.beer.volume === 44 ? "1%" : "6%" }}
+    >
+      <canvas
+        ref={canvas}
+        class={styles.canvas}
+        classList={{ invisible: !ready() }}
+        tabIndex={ready() ? 0 : -1}
+        role="application"
+        aria-label={`${props.beer.name}. Rotera med piltangenterna. Återställ med Enter.`}
+      />
+      <Show when={!ready()}>
+        <img
+          class={styles.poster}
+          style={{ transform: `rotate(${-props.beer.tilt}rad)` }}
+          src={props.beer.poster}
+          alt={props.beer.name}
+          loading="lazy"
+        />
+      </Show>
+      <div class={styles.hint} role="status">
+        <Show when={status() === "ready"}>
+          <svg
+            width="26"
+            height="20"
+            viewBox="0 0 30 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M10 17C-3 15 0 5 15 5S32 15 16 17m5-5-5 5 5 4" />
+          </svg>
+          <span>Dra för att snurra</span>
+        </Show>
+        <Show when={status() === "inspecting"}>
+          <button
+            type="button"
+            class="-my-2 cursor-pointer py-2 underline underline-offset-4"
+            onClick={() => viewer()?.reset()}
+          >
+            Visa framsidan
+          </button>
+        </Show>
+        <Show when={status() === "loading"}>Laddar 3D…</Show>
+        <Show when={status() === "error"}>
+          <button
+            type="button"
+            class="cursor-pointer underline"
+            onClick={select}
+          >
+            Försök ladda 3D igen
+          </button>
+        </Show>
+        <Show when={status() === "unavailable"}>3D-visning saknas</Show>
+      </div>
+    </div>
+  );
 }
