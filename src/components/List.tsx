@@ -1,4 +1,5 @@
-import { For, JSX } from "solid-js";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 interface ListItem {
   title: JSX.Element;
@@ -13,12 +14,12 @@ interface Props {
 
 const isExternal = (url: string) => /^https?:\/\//.test(url);
 
-export default function List({ title, items }: Props) {
+export default function List(props: Props) {
   return (
     <>
-      <h3 class="t-h3 pr-8">{title}</h3>
+      <h3 class="t-h3 pr-8">{props.title}</h3>
       <ul class="mb-8 flex flex-col gap-4 text-lg leading-relaxed last-of-type:mb-0 md:col-start-2 md:mb-0 md:text-xl">
-        <For each={items}>
+        <For each={props.items}>
           {(item) => (
             <li class="border-l-2 pl-4">
               {item.url ? (

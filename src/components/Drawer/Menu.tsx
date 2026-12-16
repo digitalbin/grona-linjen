@@ -1,4 +1,4 @@
-import { Accessor, createEffect, createSignal, onMount } from "solid-js";
+import { createEffect, createSignal, onSettled } from "solid-js";
 import { Show, For } from "solid-js";
 import Item from "./Item";
 import clsx from "clsx";
@@ -6,28 +6,31 @@ import Bubbles from "./Bubbles";
 import Waves from "./Waves";
 
 interface MenuProps {
-  isOpen: Accessor<boolean>;
+  isOpen: boolean;
   toggleOpen: () => void;
 }
 
-export default function Menu({ isOpen, toggleOpen }: MenuProps) {
-  const [localIsOpen, setLocalIsOpen] = createSignal(isOpen());
+export default function Menu(props: MenuProps) {
+  const [localIsOpen, setLocalIsOpen] = createSignal(false);
   const [offset, setOffset] = createSignal(0);
   const [menuItems, setMenuItems] = createSignal<HTMLElement[]>([]);
 
-  onMount(() => {
+  onSettled(() => {
     const header = document.querySelector("header")?.clientHeight || 0;
     setOffset(-(header + 32));
   });
 
   // Re-collect the sections each time the drawer opens so the menu reflects
   // whichever page is currently rendered.
-  createEffect(() => {
-    if (!isOpen()) return;
-    setMenuItems([
-      ...document.querySelectorAll("[data-menu-item]"),
-    ] as HTMLElement[]);
-  });
+  createEffect(
+    () => props.isOpen,
+    (isOpen) => {
+      if (!isOpen) return;
+      setMenuItems([
+        ...document.querySelectorAll("[data-menu-item]"),
+      ] as HTMLElement[]);
+    },
+  );
 
   const handleNavigation = (e: MouseEvent) => {
     e.preventDefault();
@@ -43,18 +46,18 @@ export default function Menu({ isOpen, toggleOpen }: MenuProps) {
       top: targetElement.offsetTop + offset(),
       behavior: "smooth",
     });
-    toggleOpen();
+    props.toggleOpen();
   };
 
   return (
     <nav
       class={clsx(
         "text-glb-black fixed inset-0 left-auto z-40 flex h-screen justify-around text-4xl font-bold transition-transform duration-300 will-change-transform",
-        isOpen() ? "translate-x-0" : `translate-x-full`,
+        props.isOpen ? "translate-x-0" : `translate-x-full`,
       )}
-      onTransitionEnd={() => setLocalIsOpen(isOpen())}
+      onTransitionEnd={() => setLocalIsOpen(props.isOpen)}
       onTransitionStart={() => {
-        if (isOpen()) setLocalIsOpen(true);
+        if (props.isOpen) setLocalIsOpen(true);
       }}
     >
       <Show when={localIsOpen()}>

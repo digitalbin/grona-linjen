@@ -15,8 +15,8 @@ export default function Drawer() {
   );
   return (
     <div ref={ref} class="ml-auto h-full">
-      <Tap isOpen={isOpen} toggleOpen={toggleOpen} />
-      <Menu isOpen={isOpen} toggleOpen={toggleOpen} />
+      <Tap isOpen={isOpen()} toggleOpen={toggleOpen} />
+      <Menu isOpen={isOpen()} toggleOpen={toggleOpen} />
     </div>
   );
 }

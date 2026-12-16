@@ -1,10 +1,9 @@
-import { Router } from "@solidjs/router";
-import { FileRoutes } from "@solidjs/start/router";
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { injectSpeedInsights } from "@vercel/speed-insights";
 import { inject } from "@vercel/analytics";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { Router } from "@/router";
 import "@/styles/app.css";
 
 if (import.meta.env.PROD) {
@@ -16,16 +15,14 @@ if (import.meta.env.PROD) {
 
 export default function App() {
   return (
-    <Router
-      root={(props) => (
+    <Router>
+      {(props) => (
         <>
           <Header />
-          <Suspense>{props.children}</Suspense>
+          <Loading>{props.children}</Loading>
           <Footer />
         </>
       )}
-    >
-      <FileRoutes />
     </Router>
   );
 }

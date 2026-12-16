@@ -17,7 +17,7 @@ function Arrow(props: { previous?: boolean; onClick: () => void }) {
         fill="none"
         stroke="currentColor"
         stroke-width="3"
-        classList={{ "rotate-180": props.previous }}
+        class={{ "rotate-180": props.previous }}
         aria-hidden="true"
       >
         <path d="M3 16h25M17 5l11 11-11 11" />
@@ -30,20 +30,18 @@ export default function BeerViewer() {
   const [selection, setSelection] = createSignal({ index: 0, direction: 1 });
   const selected = () => selection().index;
   const beer = () => beers[selected()];
-  const step = (direction: number) =>
-    setSelection({
-      index: (selected() + direction + beers.length) % beers.length,
-      direction: Math.sign(direction),
-    });
+  const step = (direction: number) => {
+    const index = (selected() + direction + beers.length) % beers.length;
+    setSelection({ index, direction: Math.sign(direction) });
+    return index;
+  };
 
   function navigate(e: KeyboardEvent) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    step(e.key === "ArrowLeft" ? -1 : 1);
+    const index = step(e.key === "ArrowLeft" ? -1 : 1);
     const roster = (e.target as HTMLElement).closest('[role="group"]');
-    roster
-      ?.querySelectorAll("button")
-      [selected()].focus({ preventScroll: true });
+    roster?.querySelectorAll("button")[index].focus({ preventScroll: true });
   }
 
   return (
@@ -103,13 +101,13 @@ export default function BeerViewer() {
                 class={styles.portrait}
                 title={item.name}
                 aria-label={item.name}
-                aria-pressed={selected() === index()}
+                aria-pressed={selected() === index() ? "true" : "false"}
                 onClick={() => step(index() - selected())}
               >
                 <img
                   src={item.poster}
                   loading="lazy"
-                  draggable={false}
+                  draggable="false"
                   alt=""
                   style={{
                     "--tilt": `${-item.tilt}rad`,

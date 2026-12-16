@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { nitro } from "nitro/vite";
-import { solidStart } from "@solidjs/start/config";
+import solid from "@solidjs/vite-plugin";
+import { fileRoutes } from "filesystem-routing/vite";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
@@ -9,7 +10,17 @@ export default defineConfig({
       "@": "/src",
     },
   },
-  plugins: [tailwindcss(), solidStart(), nitro()],
+  plugins: [
+    tailwindcss(),
+    solid({
+      start: true,
+      ssr: true,
+      serverFunctions: true,
+      extensions: [".jsx", ".tsx"],
+    }),
+    fileRoutes({ types: true }),
+    nitro(),
+  ],
   nitro: {
     prerender: {
       routes: ["/", "/open"],

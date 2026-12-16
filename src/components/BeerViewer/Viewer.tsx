@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import type { Beer } from "./beers";
 import type { createViewer, Status } from "./threeUtils";
 import styles from "./BeerViewer.module.css";
@@ -13,7 +13,7 @@ export default function Viewer(props: Props) {
   const [viewer, setViewer] = createSignal<ReturnType<typeof createViewer>>();
   const [status, setStatus] = createSignal<Status>("loading");
 
-  onMount(() => {
+  onSettled(() => {
     if (import.meta.env.SSR) return;
     let disposed = false;
     const observer = new IntersectionObserver(
@@ -30,17 +30,22 @@ export default function Viewer(props: Props) {
       { rootMargin: "400px" },
     );
     observer.observe(canvas);
-    onCleanup(() => {
+    return () => {
       disposed = true;
       observer.disconnect();
       viewer()?.dispose();
-    });
+    };
   });
 
   function select() {
     viewer()?.select(props.beer, props.direction);
   }
-  createEffect(select);
+  createEffect(
+    () => [viewer(), props.beer, props.direction] as const,
+    ([current, beer, direction]) => {
+      current?.select(beer, direction);
+    },
+  );
 
   const ready = () => status() === "ready" || status() === "inspecting";
   return (
@@ -50,9 +55,8 @@ export default function Viewer(props: Props) {
     >
       <canvas
         ref={canvas}
-        class={styles.canvas}
-        classList={{ invisible: !ready() }}
-        tabIndex={ready() ? 0 : -1}
+        class={[styles.canvas, { invisible: !ready() }]}
+        tabindex={ready() ? 0 : -1}
         role="application"
         aria-label={`${props.beer.name}. Rotera med piltangenterna. Återställ med Enter.`}
       />

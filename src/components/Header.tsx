@@ -2,7 +2,7 @@ import GlbLogo from "./GlbLogo";
 import Drawer from "./Drawer";
 import Cursor from "./Cursor";
 import { useWindowSize } from "@/hooks";
-import { clientOnly } from "@solidjs/start";
+import { clientOnly } from "@solidjs/web";
 
 const Inner = clientOnly(async () => ({
   default: () => {

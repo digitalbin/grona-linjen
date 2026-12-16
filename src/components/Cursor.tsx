@@ -1,4 +1,4 @@
-import { onCleanup, onMount } from "solid-js";
+import { onSettled } from "solid-js";
 
 let cursor: SVGSVGElement | undefined;
 let mousePos = { x: -100, y: -100 };
@@ -26,18 +26,17 @@ function loop() {
 }
 
 export default function Cursor() {
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mousedown", handleMouseAction, { passive: true });
     window.addEventListener("mouseup", handleMouseAction, { passive: true });
     frameId = requestAnimationFrame(loop);
-  });
-
-  onCleanup(() => {
-    window.removeEventListener("mousemove", handleMouseMove);
-    window.removeEventListener("mousedown", handleMouseAction);
-    window.removeEventListener("mouseup", handleMouseAction);
-    cancelAnimationFrame(frameId);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mousedown", handleMouseAction);
+      window.removeEventListener("mouseup", handleMouseAction);
+      cancelAnimationFrame(frameId);
+    };
   });
 
   return (

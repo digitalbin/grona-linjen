@@ -1,10 +1,9 @@
-import { createAsync } from "@solidjs/router";
 import List from "../List";
 import { getSBAvailability } from "@/api/sb";
-import { Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
 
 export function Systembolaget() {
-  const sbAvailability = createAsync(() => getSBAvailability());
+  const sbAvailability = createMemo(() => getSBAvailability());
   return (
     <Show when={sbAvailability()}>
       {(items) => (

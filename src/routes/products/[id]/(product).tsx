@@ -1,6 +1,5 @@
 import { getProduct } from "@/api/stripe";
-import { createAsync, RouteDefinition, useParams } from "@solidjs/router";
-import { createEffect } from "solid-js";
+import { useParams } from "@solidjs/router";
 
 // export const route = {
 //   preload: ({ params }) => getProduct(params.id),

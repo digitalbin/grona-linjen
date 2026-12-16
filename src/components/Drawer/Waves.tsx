@@ -1,4 +1,4 @@
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For, onSettled } from "solid-js";
 
 const width = 66;
 const height = 500;
@@ -27,12 +27,13 @@ const paths = Array.from({ length: wavesAmount }, () =>
 );
 
 export default function Waves() {
-  onMount(() => {
-    setTimeout(() => {
+  onSettled(() => {
+    const timeout = setTimeout(() => {
       paths.forEach(([_, setWavePath]) => {
         setWavePath(waveCreator(width, height));
       });
     }, 100);
+    return () => clearTimeout(timeout);
   });
   return (
     <svg
