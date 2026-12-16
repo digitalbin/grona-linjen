@@ -106,10 +106,6 @@
   isolation: isolate;
 }
 
-/* .stage > svg {
-  opacity: 0;
-} */
-
 .viewer {
   position: absolute;
   inset: 0;
