@@ -7,8 +7,16 @@
 
 .section {
   overflow: hidden;
+  --ink: var(--color-glb-black);
+  color: var(--ink);
   background: var(--beer-color);
-  transition: background-color 420ms ease;
+  transition:
+    background-color 420ms ease,
+    color 420ms ease;
+}
+
+.section[data-dark] {
+  --ink: var(--color-glb-white);
 }
 
 .layout {
@@ -57,6 +65,7 @@
 .arrow {
   cursor: pointer;
   position: relative;
+  color: var(--color-glb-black);
   border: 3px solid;
   background: white;
   transition:
@@ -164,7 +173,7 @@
 }
 
 .section :focus-visible {
-  outline: 3px solid var(--color-glb-black);
+  outline: 3px solid var(--ink);
   outline-offset: 6px;
 }
 

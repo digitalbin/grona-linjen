@@ -6,6 +6,7 @@ export interface Beer {
   abv: number;
   description: string;
   color: string;
+  dark?: boolean;
   tilt: number;
   yaw: number;
   spin: number;
@@ -33,7 +34,8 @@ export const beers: Beer[] = [
     abv: 5.8,
     description:
       "Tre spår möts på Gullmarsplan. Här möts tre humlesorter i en ljus, disig och frisk IPA.",
-    color: "var(--color-glb-green-200)",
+    color: "var(--color-glb-black)",
+    dark: true,
     tilt: 0.21,
     yaw: 0,
     spin: -2.6,
@@ -46,7 +48,7 @@ export const beers: Beer[] = [
     abv: 5,
     description:
       "En ofiltrerad ljus lager. Bryggd för att delas, precis som den där ramsan alla kan.",
-    color: "#ffe977",
+    color: "var(--color-glb-green-200)",
     tilt: -0.14,
     yaw: 0,
     spin: 3.5,

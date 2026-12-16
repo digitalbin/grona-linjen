@@ -49,6 +49,7 @@ export default function BeerViewer() {
       class={styles.section}
       data-menu-item="Vår öl"
       aria-label="Vår öl"
+      data-dark={beer().dark ? "" : undefined}
       style={{ "--beer-color": beer().color }}
       onKeyDown={navigate}
     >

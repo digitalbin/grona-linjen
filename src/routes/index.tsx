@@ -1,18 +1,11 @@
-// import { getSBAvailability } from "@/api/sb";
 import AnimatedHeroLogo from "@/components/AnimatedHeroLogo";
 import BeerViewer from "@/components/BeerViewer";
 import ContactForm from "@/components/ContactForm";
+import LedSign from "@/components/LedSign";
 import { Events } from "@/components/Lists/Events";
 import { Restaurants } from "@/components/Lists/Restaurants";
 import { Systembolaget } from "@/components/Lists/Systembolaget";
 import TextImageBlock from "@/components/TextImageBlock";
-// import { RouteDefinition } from "@solidjs/router";
-
-// export const route = {
-//   preload: () => {
-//     getSBAvailability();
-//   },
-// } satisfies RouteDefinition;
 
 export default function Home() {
   return (
@@ -64,7 +57,10 @@ export default function Home() {
         <br /> Följ oss på instagram eller scrolla ner för att se vart du kan
         prova vårt senaste experiment.
       </TextImageBlock>
-      <BeerViewer />
+      <div>
+        <LedSign text="Nästa station: Utbudet" />
+        <BeerViewer />
+      </div>
       <section
         data-menu-item="Hitta oss"
         class="gutter grid justify-center gap-10"
