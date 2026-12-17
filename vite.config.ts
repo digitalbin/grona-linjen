@@ -53,6 +53,7 @@ export default defineConfig({
     nitro(),
   ],
   nitro: {
+    preset: shop ? undefined : "static",
     static: !shop,
     prerender: {
       routes: ["/", "/404.html"],
