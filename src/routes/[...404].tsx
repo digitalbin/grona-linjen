@@ -1,7 +1,7 @@
-import { onMount } from "solid-js";
+import { onSettled } from "solid-js";
 
 export default function NotFound() {
-  onMount(() => {
+  onSettled(() => {
     window.location.replace("/");
   });
   return (

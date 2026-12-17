@@ -1,10 +1,9 @@
 import { getEvents } from "@/api/events";
 import List from "../List";
-import { Show } from "solid-js";
-import { createAsync } from "@solidjs/router";
+import { createMemo, Show } from "solid-js";
 
 export function Events() {
-  const events = createAsync(() => getEvents());
+  const events = createMemo(() => getEvents());
   return (
     <Show when={events()}>
       {(items) => (

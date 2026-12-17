@@ -1,21 +1,121 @@
-import { lazy } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import Viewer from "./Viewer";
+import { beers } from "./beers";
+import styles from "./BeerViewer.module.css";
 
-const Background = lazy(() => import("./Background"));
-const Viewer = lazy(() => import("./Viewer"));
+function Arrow(props: { previous?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      class={styles.arrow}
+      aria-label={props.previous ? "Föregående öl" : "Nästa öl"}
+      onClick={props.onClick}
+    >
+      <svg
+        viewBox="0 0 32 32"
+        width="32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        class={{ "rotate-180": props.previous }}
+        aria-hidden="true"
+      >
+        <path d="M3 16h25M17 5l11 11-11 11" />
+      </svg>
+    </button>
+  );
+}
 
 export default function BeerViewer() {
+  const [selection, setSelection] = createSignal({ index: 0, direction: 1 });
+  const selected = () => selection().index;
+  const beer = () => beers[selected()];
+  const step = (direction: number) => {
+    const index = (selected() + direction + beers.length) % beers.length;
+    setSelection({ index, direction: Math.sign(direction) });
+    return index;
+  };
+
+  function navigate(e: KeyboardEvent) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const index = step(e.key === "ArrowLeft" ? -1 : 1);
+    const roster = (e.target as HTMLElement).closest('[role="group"]');
+    roster?.querySelectorAll("button")[index].focus({ preventScroll: true });
+  }
+
   return (
-    <section class="grid gap-12" data-menu-item="Vår öl">
-      <div class="gutter">
-        <h2 class="t-h2">Högdalen Inte Hazy IPA</h2>
-        <p class="t-p">
-          Prova senaste tillskottet, <strong>Högdalen Inte Hazy IPA</strong>, en
-          klassiker redan innan den lanserades.
-        </p>
-      </div>
-      <div class="relative aspect-square overflow-hidden md:aspect-video">
-        <Background />
-        <Viewer />
+    <section
+      class={styles.section}
+      data-menu-item="Vår öl"
+      aria-label="Vår öl"
+      data-dark={beer().dark ? "" : undefined}
+      style={{ "--beer-color": beer().color }}
+      onKeyDown={navigate}
+    >
+      <div class={`gutter ${styles.layout}`}>
+        <div class={styles.info}>
+          <div aria-live="polite" aria-atomic="true">
+            <Show when={beer()} keyed>
+              {(item) => (
+                <div class={styles.details}>
+                  <h2 class={styles.name}>{item.name}</h2>
+                  <p class={styles.facts}>
+                    {item.abv.toLocaleString("sv-SE")} %{" "}
+                    <span aria-hidden="true">·</span> {item.volume} cl
+                  </p>
+                  <p class={styles.description}>{item.description}</p>
+                </div>
+              )}
+            </Show>
+          </div>
+        </div>
+
+        <div class={styles.stage}>
+          <svg
+            class="pointer-events-none absolute w-full overflow-visible"
+            aria-hidden="true"
+            viewBox="0 0 640 640"
+            fill="none"
+          >
+            <path
+              d="M159-2000V161Q159 191 138 212L30 320V397Q30 442 75 442H458Q488 442 509 421L610 320V219Q610 189 631 168L3631-2832"
+              stroke="currentColor"
+              stroke-width="12"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <Viewer beer={beer()} direction={selection().direction} />
+          <Arrow previous onClick={() => step(-1)} />
+          <Arrow onClick={() => step(1)} />
+        </div>
+
+        <div class={styles.roster} role="group" aria-label="Välj öl">
+          <For each={beers}>
+            {(item, index) => (
+              <button
+                type="button"
+                class={styles.portrait}
+                title={item.name}
+                aria-label={item.name}
+                aria-pressed={selected() === index() ? "true" : "false"}
+                onClick={() => step(index() - selected())}
+              >
+                <img
+                  src={item.poster}
+                  loading="lazy"
+                  draggable="false"
+                  alt=""
+                  style={{
+                    "--tilt": `${-item.tilt}rad`,
+                    top: item.volume === 44 ? "8%" : "-4%",
+                  }}
+                />
+              </button>
+            )}
+          </For>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { JSX, Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 type BaseProps = {
   variant?: "primary" | "secondary";
@@ -21,13 +22,13 @@ export const buttonClass = clsx(
 );
 
 export default function Button(props: Props) {
-  const [local, rest] = splitProps(props, ["variant", "children", "class"]);
+  const rest = omit(props, "variant", "children", "class");
 
   const classes = () =>
     clsx(
       buttonClass,
-      { "bg-gray-light text-black": local.variant === "secondary" },
-      local.class,
+      { "bg-gray-light text-black": props.variant === "secondary" },
+      props.class,
     );
 
   return (
@@ -35,13 +36,13 @@ export default function Button(props: Props) {
       when={rest.href !== undefined ? (rest as LinkProps) : undefined}
       fallback={
         <button class={classes()} {...(rest as ButtonProps)}>
-          {local.children}
+          {props.children}
         </button>
       }
     >
       {(linkProps) => (
         <a class={clsx(classes(), "inline-block")} {...linkProps()}>
-          {local.children}
+          {props.children}
         </a>
       )}
     </Show>

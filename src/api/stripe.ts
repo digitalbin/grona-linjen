@@ -1,4 +1,5 @@
-import { query, redirect } from "@solidjs/router";
+import { query } from "@solidjs/router";
+import { redirect } from "@solidjs/web";
 import Stripe from "stripe";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);

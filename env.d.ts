@@ -1,3 +1,8 @@
+declare module "virtual:sb-stores" {
+  const stores: string[];
+  export default stores;
+}
+
 interface ImportMetaEnv {
   readonly STRIPE_PUB_KEY: string;
   readonly STRIPE_SECRET_KEY: string;
@@ -14,5 +19,6 @@ declare const process: {
     readonly STRIPE_SECRET_KEY: string;
     readonly STRIPE_BASE_URL: string;
     readonly NODE_ENV: "development" | "production";
+    readonly SHOP?: string;
   };
 };

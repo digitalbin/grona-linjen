@@ -1,4 +1,5 @@
-import { JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 const styles = {
   label: "group mb-8 flex flex-col",
@@ -11,15 +12,16 @@ interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
   label: string;
 }
 
-export function Input({ label, ...props }: InputProps) {
+export function Input(props: InputProps) {
+  const rest = omit(props, "label");
   return (
     <label class={styles.label}>
-      <span class={styles.span}>{label}</span>
+      <span class={styles.span}>{props.label}</span>
       <input
         class={styles.input}
         type="text"
         autocomplete={props.name}
-        {...props}
+        {...rest}
       />
     </label>
   );
@@ -28,13 +30,14 @@ export function Input({ label, ...props }: InputProps) {
 interface TextAreaProps extends JSX.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
 }
-export function TextArea({ label, ...props }: TextAreaProps) {
+export function TextArea(props: TextAreaProps) {
+  const rest = omit(props, "label");
   return (
     <label class="group mb-8 flex flex-col">
       <span class="shadow-glb-hard bg-glb-green group-focus-within:shadow-glb-green w-max border-2 border-b-0 px-4 py-1 font-bold transition-shadow">
-        {label}
+        {props.label}
       </span>
-      <textarea rows={5} class={styles.input} {...props} />
+      <textarea rows={5} class={styles.input} {...rest} />
     </label>
   );
 }

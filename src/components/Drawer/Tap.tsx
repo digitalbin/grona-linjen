@@ -1,19 +1,18 @@
 import clsx from "clsx";
-import { Accessor } from "solid-js";
 
 interface Props {
-  isOpen: Accessor<boolean>;
+  isOpen: boolean;
   toggleOpen: () => void;
 }
 
-export default function Tap({ isOpen, toggleOpen }: Props) {
+export default function Tap(props: Props) {
   return (
     <button
-      onClick={toggleOpen}
+      onClick={() => props.toggleOpen()}
       aria-label="Öppna/stäng meny"
       class={clsx(
         "group relative z-50 aspect-square h-full cursor-pointer transition-colors",
-        isOpen() ? "text-glb-black" : "text-glb-white",
+        props.isOpen ? "text-glb-black" : "text-glb-white",
       )}
     >
       <svg
@@ -35,7 +34,7 @@ export default function Tap({ isOpen, toggleOpen }: Props) {
         <g
           class={clsx(
             "origin-[44.7%_72.6%] transition-transform duration-300",
-            isOpen() ? "-rotate-30" : "group-hover:-rotate-15",
+            props.isOpen ? "-rotate-30" : "group-hover:-rotate-15",
           )}
         >
           <path

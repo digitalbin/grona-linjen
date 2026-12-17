@@ -1,7 +1,33 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { nitro } from "nitro/vite";
-import { solidStart } from "@solidjs/start/config";
+import solid from "@solidjs/vite-plugin";
+import { routePathFromFile } from "filesystem-routing";
+import { fileRoutes } from "filesystem-routing/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { DEV_STORES, fetchSBStores } from "./src/api/sb";
+
+const shop = process.env.SHOP === "1";
+
+function sbStores(): Plugin {
+  const id = "virtual:sb-stores";
+  let command: "build" | "serve";
+  let stores: Promise<string[]> | undefined;
+  return {
+    name: "sb-stores",
+    configResolved(config) {
+      command = config.command;
+    },
+    resolveId(source) {
+      if (source === id) return `\0${id}`;
+    },
+    async load(resolved) {
+      if (resolved !== `\0${id}`) return;
+      stores ??=
+        command === "build" ? fetchSBStores() : Promise.resolve(DEV_STORES);
+      return `export default ${JSON.stringify(await stores)};`;
+    },
+  };
+}
 
 export default defineConfig({
   resolve: {
@@ -9,10 +35,27 @@ export default defineConfig({
       "@": "/src",
     },
   },
-  plugins: [tailwindcss(), solidStart(), nitro()],
+  plugins: [
+    tailwindcss(),
+    solid({
+      start: true,
+      ssr: true,
+      serverFunctions: shop,
+      extensions: [".jsx", ".tsx"],
+    }),
+    fileRoutes({
+      toPath: (file) =>
+        !shop && file.startsWith("/products")
+          ? undefined
+          : routePathFromFile(file),
+    }),
+    sbStores(),
+    nitro(),
+  ],
   nitro: {
+    static: !shop,
     prerender: {
-      routes: ["/", "/open"],
+      routes: ["/", "/404.html"],
     },
   },
 });

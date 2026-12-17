@@ -1,0 +1,43 @@
+.line,
+.letter {
+  animation-delay: calc(var(--i) * 0.3s);
+  animation-fill-mode: both;
+}
+
+.line {
+  stroke-dasharray: 1;
+  animation-name: draw;
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.35, 1);
+}
+
+.letter {
+  animation-name: fly;
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes fly {
+  from {
+    opacity: 0;
+    translate: var(--x) var(--y);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .letter {
+    animation: none;
+  }
+}

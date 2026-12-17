@@ -1,0 +1,24 @@
+.sign {
+  --pitch: 11px;
+  height: calc(var(--pitch) * 9);
+  background-color: var(--color-glb-black);
+  background-image:
+    var(--message),
+    radial-gradient(circle closest-side, #06260f 70%, transparent 76%);
+  background-size:
+    calc(var(--cols) * var(--pitch)) 100%,
+    var(--pitch) var(--pitch);
+  animation: roll calc(var(--cols) * 50ms) steps(var(--cols)) infinite;
+}
+
+@keyframes roll {
+  to {
+    background-position-x: calc(var(--cols) * var(--pitch) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign {
+    animation: none;
+  }
+}
