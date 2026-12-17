@@ -7,8 +7,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { DEV_STORES, fetchSBStores } from "./src/api/sb";
 
 const shop = process.env.SHOP === "1";
-const open = process.env.OPEN === "1";
-const disabled = [!shop && "/products", !open && "/open"];
 
 function sbStores(): Plugin {
   const id = "virtual:sb-stores";
@@ -47,7 +45,7 @@ export default defineConfig({
     }),
     fileRoutes({
       toPath: (file) =>
-        disabled.some((route) => route && file.startsWith(route))
+        !shop && file.startsWith("/products")
           ? undefined
           : routePathFromFile(file),
     }),
@@ -56,9 +54,8 @@ export default defineConfig({
   ],
   nitro: {
     static: !shop,
-    ignore: open ? [] : ["**/glb_open/**"],
     prerender: {
-      routes: ["/", "/404.html", ...(open ? ["/open"] : [])],
+      routes: ["/", "/404.html"],
     },
   },
 });

@@ -20,6 +20,5 @@ declare const process: {
     readonly STRIPE_BASE_URL: string;
     readonly NODE_ENV: "development" | "production";
     readonly SHOP?: string;
-    readonly OPEN?: string;
   };
 };
