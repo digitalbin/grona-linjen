@@ -1,0 +1,8 @@
+{
+  "name": "grona-linjen",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": ".output/public",
+    "not_found_handling": "404-page",
+  },
+}
